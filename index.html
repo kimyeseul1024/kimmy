@@ -226,15 +226,36 @@
     .modal-backdrop.open { display: flex; }
     .modal {
       width: 100%;
-      max-width: 420px;
+      max-width: 440px;
       background: #fff;
       border-radius: 14px;
       padding: 18px;
       border: 1px solid var(--line);
     }
-    .star-row { display: flex; align-items: center; justify-content: space-between; margin: 12px 0; }
+    .star-row { display: flex; align-items: center; justify-content: space-between; margin: 10px 0; }
     .stars button { font-size: 20px; padding: 2px 6px; border: none; background: none; color: #cbd5e1; }
     .stars button.active { color: #f59e0b; }
+    .modal-section-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 14px 0 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+    .staff-check-grid { display: flex; flex-direction: column; gap: 8px; }
+    .staff-check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      padding: 7px 10px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      cursor: pointer;
+      background: #f8fafc;
+    }
+    .staff-check-item input { margin: 0; width: 16px; height: 16px; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -278,7 +299,7 @@
     <section class="zone" data-zone="UNASSIGNED" id="zone-UNASSIGNED">
       <div class="zone-header">
         <div class="zone-title">미배정 대기 공간 <span id="unassignedCount"></span></div>
-        <span style="font-size:12px;color:var(--muted);">이름 클릭: 학습·행동·일상 별점 체크 | 드래그 또는 빼기로 이동</span>
+        <span style="font-size:12px;color:var(--muted);">이름 클릭: 별점·지원인력 설정 | 드래그 또는 빼기로 이동</span>
       </div>
       <div class="preview-box" id="preview-UNASSIGNED"></div>
       <div class="card-list" id="cards-UNASSIGNED"></div>
@@ -310,10 +331,28 @@
 
   <div class="modal-backdrop" id="scoreModal">
     <div class="modal">
-      <h3 id="modalTitle" style="margin:0 0 8px;"></h3>
+      <h3 id="modalTitle" style="margin:0 0 6px;"></h3>
       <div id="modalMeta" style="font-size:12px;color:var(--muted);margin-bottom:10px;"></div>
       <div id="modalRows"></div>
-      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+      <div class="modal-section-title">지원인력 필요 여부</div>
+      <div class="staff-check-grid" id="modalStaffChecks">
+        <label class="staff-check-item">
+          <input type="checkbox" id="chkStaffFF" value="FF" />
+          <span class="dot dot-r">실</span>
+          <span>실무사(여) 필요</span>
+        </label>
+        <label class="staff-check-item">
+          <input type="checkbox" id="chkStaffFM" value="FM" />
+          <span class="dot dot-b">실</span>
+          <span>실무사(남) 필요</span>
+        </label>
+        <label class="staff-check-item">
+          <input type="checkbox" id="chkStaffS" value="S" />
+          <span class="dot dot-b">사</span>
+          <span>사회복무요원 필요</span>
+        </label>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
         <button id="closeModalBtn">취소</button>
         <button class="primary" id="saveModalBtn">저장</button>
       </div>
@@ -344,7 +383,7 @@
       { id: 's13', name: '윤별', gender: 'F', study: 3, behavior: 3, daily: 3, staff: ['FF'] },
       { id: 's14', name: '김예가', gender: 'F', study: 3, behavior: 3, daily: 3, staff: ['FF'] },
       { id: 's15', name: '황유림', gender: 'F', study: 3, behavior: 3, daily: 3, staff: ['FF'] },
-      { id: 's16', name: '김효주', gender: 3 ? 'F' : 'F', study: 3, behavior: 3, daily: 3, staff: ['FF'] },
+      { id: 's16', name: '김효주', gender: 'F', study: 3, behavior: 3, daily: 3, staff: ['FF'] },
       { id: 's17', name: '김하음', gender: 'F', study: 3, behavior: 3, daily: 3, staff: [] },
       { id: 's18', name: '한태령', gender: 'F', study: 3, behavior: 3, daily: 3, staff: [] },
       { id: 's19', name: '이예은', gender: 'F', study: 3, behavior: 3, daily: 3, staff: [] }
@@ -437,7 +476,7 @@
       isRemoteApplying = true;
       state = {
         boysOnlyClass: remote.boysOnlyClass || 'A',
-        students: remote.students,
+        students: remote.students.map(s => ({ ...s, staff: Array.isArray(s.staff) ? s.staff : [] })),
         assignments: remote.assignments || {},
         staffConfig: remote.staffConfig || makeInitialState().staffConfig,
         updatedAt: remote.updatedAt || Date.now()
@@ -690,8 +729,13 @@
       if (!s) return;
       editingStudentId = studentId;
       draftScores = { study: s.study, behavior: s.behavior, daily: s.daily };
-      document.getElementById('modalTitle').textContent = `${s.name} 별점 체크`;
-      document.getElementById('modalMeta').textContent = `${s.gender === 'M' ? '남학생' : '여학생'} · 각 영역 5점 만점`;
+      const staff = Array.isArray(s.staff) ? s.staff : [];
+      document.getElementById('chkStaffFF').checked = staff.includes('FF');
+      document.getElementById('chkStaffFM').checked = staff.includes('FM');
+      document.getElementById('chkStaffS').checked = staff.includes('S');
+
+      document.getElementById('modalTitle').textContent = `${s.name} 설정`;
+      document.getElementById('modalMeta').textContent = `${s.gender === 'M' ? '남학생' : '여학생'} · 영역별 5점 만점 및 지원인력`;
       renderModalRows();
       document.getElementById('scoreModal').classList.add('open');
     }
@@ -730,6 +774,11 @@
         s.study = draftScores.study;
         s.behavior = draftScores.behavior;
         s.daily = draftScores.daily;
+        const nextStaff = [];
+        if (document.getElementById('chkStaffFF').checked) nextStaff.push('FF');
+        if (document.getElementById('chkStaffFM').checked) nextStaff.push('FM');
+        if (document.getElementById('chkStaffS').checked) nextStaff.push('S');
+        s.staff = nextStaff;
         saveState();
         renderAll();
       }
@@ -738,7 +787,6 @@
 
     document.getElementById('boysOnlySelect').addEventListener('change', (e) => {
       state.boysOnlyClass = e.target.value;
-      // 남자반으로 바뀐 반에 여학생이 있으면 미배정으로 돌려 충돌 방지
       state.students.forEach(s => {
         if (state.assignments[s.id] === state.boysOnlyClass && s.gender !== 'M') {
           state.assignments[s.id] = 'UNASSIGNED';
