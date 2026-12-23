@@ -1,47 +1,1263 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>특수교육 학술 및 연구 자료실</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>스마트 반편성 프로그램 (19명 · A~D반)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Pretendard Font -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+  <style>
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f3f4f6;
+      color: #1f2937;
+    }
+    .student-card {
+      cursor: grab;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      user-select: none;
+    }
+    .student-card:active { cursor: grabbing; }
+    .student-card.dragging {
+      opacity: 0.45;
+      transform: scale(0.97);
+    }
+    .drop-zone {
+      transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    /* 드래그 오버 상태: 초록(가능) / 주황(선호 동반) / 빨강(불가) */
+    .drop-zone.drag-ok {
+      border-color: #10b981 !important;
+      background-color: #ecfdf5 !important;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    }
+    .drop-zone.drag-good {
+      border-color: #f59e0b !important;
+      background-color: #fffbeb !important;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+    }
+    .drop-zone.drag-error {
+      border-color: #ef4444 !important;
+      background-color: #fef2f2 !important;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.22);
+    }
+    .star-filled { color: #f59e0b; }
+    .star-empty { color: #d1d5db; }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 9999px; }
+    .toast-enter { animation: slideUp 0.22s ease-out; }
+    @keyframes slideUp {
+      from { transform: translate(-50%, 14px); opacity: 0; }
+      to { transform: translate(-50%, 0); opacity: 1; }
+    }
+  </style>
 </head>
-<body>
-    <header>
-        <div class="container">
-            <h1>특수교육 연구 & 자료 아카이브</h1>
-            <p>지적장애, 시각장애·청각장애 교육 및 에비던스 기반 교수 전략 자료실</p>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 상단 헤더 & 전역 요약 바 -->
+  <header class="bg-white border-b border-gray-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-[1640px] mx-auto px-4 py-3">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+        <!-- 타이틀 -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm shrink-0">
+            반
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold text-gray-900 leading-tight">스마트 반편성 프로그램</h1>
+            <p class="text-xs text-gray-500">GitHub Pages 호환 · 브라우저 로컬 저장 · A~D반 · 지원인력 ON/OFF</p>
+          </div>
         </div>
-    </header>
 
-    <main class="container">
-        <!-- 검색 및 필터 바 -->
-        <section class="filter-section">
-            <input type="text" id="searchInput" placeholder="자료 제목이나 키워드를 검색하세요...">
-        </section>
+        <!-- 컨트롤 버튼 모음 -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- 남자반 지정 드롭다운 -->
+          <div class="flex items-center gap-1.5 bg-sky-50 border border-sky-200 rounded-xl px-2.5 py-1.5">
+            <label for="boysOnlySelect" class="text-xs font-bold text-sky-800 whitespace-nowrap">👦 남자반 지정:</label>
+            <select id="boysOnlySelect" onchange="changeBoysOnlyClass(this.value)"
+                    class="bg-white border border-sky-300 rounded-lg px-2 py-0.5 text-xs font-bold text-sky-900 outline-none focus:ring-2 focus:ring-sky-400">
+              <option value="1">A반</option>
+              <option value="2">B반</option>
+              <option value="3">C반</option>
+              <option value="4">D반</option>
+            </select>
+          </div>
 
-        <!-- 자료 목록 카드 그리드 -->
-        <section class="archive-grid">
-            <article class="card" data-category="paper">
-                <span class="tag">학술논문</span>
-                <h2>지적장애 학생을 위한 분수 개념 지도: 나선형 확장 모델 적용 연구</h2>
-                <p class="meta">발행년도: 2026 | 학회 발표 자료</p>
-                <a href="assets/papers/sample.pdf" class="btn" target="_blank">PDF 다운로드 / 보기</a>
-            </article>
+          <button onclick="autoAssign()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1">
+            <span>⚡</span> 자동 균형 배정
+          </button>
+          <button onclick="openStudentModal()" class="px-3 py-2 rounded-xl bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 text-xs sm:text-sm font-medium transition">
+            + 학생 추가
+          </button>
+          <button onclick="exportCSV()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium shadow-sm transition">
+            CSV 내보내기
+          </button>
+          <button onclick="resetAllAssignments()" class="px-3 py-2 rounded-xl bg-white hover:bg-amber-50 text-amber-700 border border-amber-300 text-xs sm:text-sm font-medium transition">
+            전체 미배정으로
+          </button>
+          <button onclick="resetToSampleData()" class="px-2.5 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-600 text-xs font-medium transition" title="기본 19명 예시 데이터로 복원">
+            샘플 복원
+          </button>
+        </div>
+      </div>
 
-            <article class="card" data-category="lecture">
-                <span class="tag">강의 교안</span>
-                <h2>청각·시각장애학생 교육 개론 및 심리측정 이해</h2>
-                <p class="meta">대상: 대학 학부 및 대학원 과정</p>
-                <a href="assets/handouts/sample.pdf" class="btn" target="_blank">자료 보기</a>
-            </article>
-        </section>
-    </main>
+      <!-- 전역 상태 요약 바 -->
+      <div class="mt-3 pt-2.5 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="completionBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-bold border"></span>
+          <span id="globalGenderStats" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-100 text-gray-700 font-medium"></span>
+          <span id="balanceStats" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 font-medium"></span>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 text-[11px] text-gray-500 font-medium">
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> 배정 가능</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> 선호 동반</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></span> 배정 불가(분리/성별)</span>
+          <span class="text-gray-300">|</span>
+          <span class="inline-flex items-center gap-1"><span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-red-600 text-white text-[9px] font-bold">실</span> 여 실무사</span>
+          <span class="inline-flex items-center gap-1"><span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-blue-600 text-white text-[9px] font-bold">실</span> 남 실무사</span>
+          <span class="inline-flex items-center gap-1"><span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-blue-800 text-white text-[9px] font-bold">사</span> 사회복무요원</span>
+        </div>
+      </div>
+    </div>
+  </header>
 
-    <footer>
-        <p>&copy; Special Education Archive. Hosted on GitHub Pages.</p>
-    </footer>
+  <!-- 메인 보드 -->
+  <main class="flex-1 max-w-[1640px] w-full mx-auto px-4 py-4 space-y-4">
 
-    <script src="script.js"></script>
+    <!-- 반별 구성 점수 비교표 (A~D반 한눈에 비교) -->
+    <section id="comparisonScoreboard" class="bg-white rounded-2xl border border-gray-200 p-3.5 shadow-sm"></section>
+
+    <!-- 미배정 대기실 -->
+    <section id="unassignedSection"
+             class="bg-white rounded-2xl border-2 border-dashed border-gray-300 p-3 shadow-sm drop-zone"
+             data-class-id="0"
+             ondragover="handleDragOver(event, 0)"
+             ondragleave="handleDragLeave(event, 0)"
+             ondrop="handleDrop(event, 0)">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2">
+          <h2 class="text-sm font-bold text-gray-800">미배정 대기실</h2>
+          <span id="unassignedCountBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">0명</span>
+          <span class="text-xs text-gray-500 hidden sm:inline">학생 카드를 클릭해 수정하거나, 아래 A~D반 칸으로 끌어다 놓으세요.</span>
+        </div>
+        <div id="unassignedGenderMini" class="text-xs text-gray-500 font-medium"></div>
+      </div>
+      <div id="class-0" class="flex flex-wrap gap-2 min-h-[68px] items-start"></div>
+    </section>
+
+    <!-- A반, B반, C반, D반 4열 보드 -->
+    <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-start">
+      <div id="classesContainer" class="contents"></div>
+    </section>
+  </main>
+
+  <!-- 빠른 3영역 별점 체크 모달 (이름 클릭 시 열림) -->
+  <div id="quickRatingModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-[2px] p-4" onclick="if(event.target===this) closeQuickRatingModal()">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm overflow-hidden border border-gray-200">
+      <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between bg-gray-50">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="qrGenderBadge" class="px-1.5 py-0.5 rounded-md text-[11px] font-bold text-white"></span>
+          <h3 id="qrStudentName" class="text-base font-extrabold truncate"></h3>
+          <span id="qrNeedBadges" class="flex items-center gap-1"></span>
+        </div>
+        <button type="button" onclick="closeQuickRatingModal()" class="text-gray-400 hover:text-gray-700 text-2xl leading-none">&times;</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p class="text-xs text-gray-500">별을 클릭하여 영역별 점수(1~5점)를 체크하세요. 저장 즉시 반 구성 점수판에 반영됩니다.</p>
+        <div class="space-y-3 bg-gray-50 rounded-xl p-3.5 border border-gray-200">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-bold text-gray-700 w-14">📚 학습</span>
+            <div id="qrStars-study" class="flex items-center gap-1" onmouseleave="resetQuickHover('study')"></div>
+            <span id="qrVal-study" class="text-xs font-bold text-indigo-700 w-12 text-right"></span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-bold text-gray-700 w-14">🤝 행동</span>
+            <div id="qrStars-behavior" class="flex items-center gap-1" onmouseleave="resetQuickHover('behavior')"></div>
+            <span id="qrVal-behavior" class="text-xs font-bold text-emerald-700 w-12 text-right"></span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-bold text-gray-700 w-14">☀️ 일상</span>
+            <div id="qrStars-daily" class="flex items-center gap-1" onmouseleave="resetQuickHover('daily')"></div>
+            <span id="qrVal-daily" class="text-xs font-bold text-amber-700 w-12 text-right"></span>
+          </div>
+        </div>
+        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-indigo-50 border border-indigo-100">
+          <span class="text-xs font-bold text-indigo-800">총점</span>
+          <span id="qrTotalScore" class="text-base font-extrabold text-indigo-700">9 / 15점</span>
+        </div>
+        <div class="flex items-center justify-between pt-1">
+          <button type="button" onclick="openFullEditFromQuick()" class="px-3 py-2 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-100 border border-gray-200 transition">
+            상세 편집
+          </button>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeQuickRatingModal()" class="px-3.5 py-2 rounded-xl border border-gray-300 text-xs font-semibold text-gray-700 hover:bg-gray-50">
+              취소
+            </button>
+            <button type="button" onclick="saveQuickRating()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 shadow-sm">
+              저장
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 학생 정보 추가/수정 모달 -->
+  <div id="studentModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-[2px] p-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden border border-gray-200">
+      <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between bg-gray-50">
+        <h3 id="modalTitle" class="text-base font-bold text-gray-900">학생 정보 수정</h3>
+        <button onclick="closeStudentModal()" class="text-gray-400 hover:text-gray-700 text-2xl leading-none">&times;</button>
+      </div>
+      <form id="studentForm" onsubmit="saveStudent(event)" class="p-5 space-y-4 max-h-[80vh] overflow-y-auto custom-scroll">
+        <input type="hidden" id="editStudentId" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">이름</label>
+            <input type="text" id="editName" required class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">성별</label>
+            <div class="flex gap-2">
+              <label class="flex-1 cursor-pointer">
+                <input type="radio" name="editGender" value="M" class="sr-only peer" checked />
+                <div class="text-center py-2 rounded-xl border border-gray-300 text-sm font-semibold text-gray-600 peer-checked:bg-sky-50 peer-checked:border-sky-500 peer-checked:text-sky-700">남학생</div>
+              </label>
+              <label class="flex-1 cursor-pointer">
+                <input type="radio" name="editGender" value="F" class="sr-only peer" />
+                <div class="text-center py-2 rounded-xl border border-gray-300 text-sm font-semibold text-gray-600 peer-checked:bg-pink-50 peer-checked:border-pink-500 peer-checked:text-pink-700">여학생</div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 학습/행동/일상 5점 별점 -->
+        <div class="bg-gray-50 rounded-xl p-3.5 space-y-2.5 border border-gray-200">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-gray-700">영역별 별점 (각 5점 만점)</span>
+            <span id="modalTotalScore" class="text-xs font-bold text-indigo-600">합계 9 / 15점</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-medium text-gray-700">📚 학습</span>
+            <div id="starPicker-study" class="flex items-center gap-1"></div>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-medium text-gray-700">🤝 행동</span>
+            <div id="starPicker-behavior" class="flex items-center gap-1"></div>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-medium text-gray-700">☀️ 일상</span>
+            <div id="starPicker-daily" class="flex items-center gap-1"></div>
+          </div>
+        </div>
+
+        <!-- 지원인력 필요 체크박스 -->
+        <div class="bg-gray-50 rounded-xl p-3.5 border border-gray-200">
+          <div class="text-xs font-bold text-gray-700 mb-2">필요 지원인력 (이름 옆 동그라미 배지)</div>
+          <div class="flex flex-wrap gap-2">
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-red-200 text-xs font-semibold text-red-700 cursor-pointer hover:bg-red-50">
+              <input type="checkbox" id="editNeedFemaleAid" class="accent-red-600" />
+              <span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-red-600 text-white text-[9px] font-bold">실</span>
+              여 실무사
+            </label>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-blue-200 text-xs font-semibold text-blue-700 cursor-pointer hover:bg-blue-50">
+              <input type="checkbox" id="editNeedMaleAid" class="accent-blue-600" />
+              <span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-blue-600 text-white text-[9px] font-bold">실</span>
+              남 실무사
+            </label>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-blue-300 text-xs font-semibold text-blue-900 cursor-pointer hover:bg-blue-50">
+              <input type="checkbox" id="editNeedSocial" class="accent-blue-800" />
+              <span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-blue-800 text-white text-[9px] font-bold">사</span>
+              사회복무요원
+            </label>
+          </div>
+        </div>
+
+        <!-- 관계 조건 -->
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-red-600 mb-1">🚫 절대 만나면 안 되는 애 (필수 분리)</label>
+            <div id="avoidList" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-32 overflow-y-auto p-2 bg-red-50/50 rounded-xl border border-red-200 custom-scroll"></div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-amber-700 mb-1">🤝 만나면 좋은 애 (선택 동반)</label>
+            <div id="preferList" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-32 overflow-y-auto p-2 bg-amber-50/50 rounded-xl border border-amber-200 custom-scroll"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-gray-100">
+          <button type="button" id="deleteStudentBtn" onclick="deleteCurrentStudent()" class="px-3 py-2 rounded-xl text-xs font-semibold text-red-600 hover:bg-red-50 transition">
+            학생 삭제
+          </button>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeStudentModal()" class="px-4 py-2 rounded-xl border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50">
+              취소
+            </button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 shadow-sm">
+              저장하기
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden">
+    <div id="toastInner" class="px-4 py-2.5 rounded-xl shadow-lg text-sm font-semibold flex items-center gap-2 toast-enter"></div>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 1. 상수 및 기본 상태 (localStorage 영구 저장)
+     *************************************************************************/
+    const STORAGE_KEY_STUDENTS = 'class_placement_v5_students';
+    const STORAGE_KEY_SETTINGS = 'class_placement_v5_settings';
+
+    let quickRatingStudentId = null;
+    let quickScores = { study: 3, behavior: 3, daily: 3 };
+
+    const CLASS_DEFS = [
+      { id: 1, name: 'A반' },
+      { id: 2, name: 'B반' },
+      { id: 3, name: 'C반' },
+      { id: 4, name: 'D반' },
+    ];
+
+    const SUPPORT_DEFS = [
+      { key: 'maleAid', label: '실무사(남)' },
+      { key: 'femaleAid', label: '실무사(여)' },
+      { key: 'social', label: '사회복무요원' },
+    ];
+
+    let students = [];
+    let settings = getDefaultSettings();
+    let draggedStudentId = null;
+    let modalScores = { study: 3, behavior: 3, daily: 3 };
+    let toastTimer = null;
+
+    function getDefaultSettings() {
+      return {
+        boysOnlyClassId: 1,
+        support: {
+          1: { maleAid: false, femaleAid: false, social: false },
+          2: { maleAid: false, femaleAid: false, social: false },
+          3: { maleAid: false, femaleAid: false, social: false },
+          4: { maleAid: false, femaleAid: false, social: false },
+        },
+      };
+    }
+
+    // 남학생 12명(파랑), 여학생 7명(빨강) = 총 19명 실제 명단 (기본 점수 각 3점)
+    function getDefaultStudents() {
+      return [
+        // 남학생 12명
+        { id: 's1',  name: '기아람', gender: 'M', study: 3, behavior: 3, daily: 3, avoid: [], prefer: [], supportNeeds: [], classId: 0 },
+        { id: 's2',  name: '김민성', gender: 'M', study: 3, behavior: 3, daily: 3, avoid: ['s6'], prefer: [], supportNeeds: [], classId: 0 },
+        { id: 's3',  name: '양성민', gender: 'M', study: 3, behavior: 3, daily: 3, avoid: [], prefer: [], supportNeeds: [], classId: 0 },
+        { id: 's4',  name: '고태진', gender: 'M', study: 3, behavior: 3, daily: 3, avoid: [], prefer: [], supportNeeds: [], classId: 0 },
+        { id: 's5',  name: '이연호', gender: 'M', study: 3, behavior: 3, daily: 3, avoid: [], prefer: [], supportNeeds: [], classId: 0 },
+        { id: 's6',  name: '지윤우', gender: 'M', study: 3, behavior: 3, daily: 3, avoid: ['s9', 's2'], prefer: [], supportNeeds: ['social'], classId: 0 },
+        { id: 's7',  name: '윤주영', gender: 'M', study: 3, behavior: 3, daily: 3, avoid: [], prefer: [], supportNeeds: [], classId: 0 },
+        { id: 's8',  name: '안진영', gender: 'M', study: 3, behavior: 3, daily: 3, avoid: [], prefer: [], supportNeeds: [], classId: 0 },
+        { id: 's9',  name: '오민욱', gender: 'M', study: 3, behavior: 3, daily: 3, avoid: ['s6'], prefer: [], supportNeeds: ['social'], classId: 0 },
+        { id: 's10', name: '공민재', gender: 'M', study: 3, behavior: 3, daily: 3, avoid: [], prefer: [], supportNeeds: [], classId: 0 },
+        { id: 's11', name: '이영록', gender: 'M', study: 3, behavior: 3, daily: 3, avoid: [], prefer: [], supportNeeds: [], classId: 0 },
+        { id: 's12', name: '정주찬', gender: 'M', study: 3, behavior: 3, daily: 3, avoid: [], prefer: [], supportNeeds: ['maleAid', 'social'], classId: 0 },
+        // 여학생 7명
+        { id: 's13', name: '윤별',   gender: 'F', study: 3, behavior: 3, daily: 3, avoid: [], prefer: [], supportNeeds: ['femaleAid'], classId: 0 },
+        { id: 's14', name: '김예가', gender: 'F', study: 3, behavior: 3, daily: 3, avoid: [], prefer: [], supportNeeds: ['femaleAid'], classId: 0 },
+        { id: 's15', name: '황유림', gender: 'F', study: 3, behavior: 3, daily: 3, avoid: [], prefer: [], supportNeeds: ['femaleAid'], classId: 0 },
+        { id: 's16', name: '김효주', gender: 'F', study: 3, behavior: 3, daily: 3, avoid: [], prefer: [], supportNeeds: ['femaleAid'], classId: 0 },
+        { id: 's17', name: '김하음', gender: 'F', study: 3, behavior: 3, daily: 3, avoid: [], prefer: [], supportNeeds: [], classId: 0 },
+        { id: 's18', name: '한태령', gender: 'F', study: 3, behavior: 3, daily: 3, avoid: [], prefer: [], supportNeeds: [], classId: 0 },
+        { id: 's19', name: '이예은', gender: 'F', study: 3, behavior: 3, daily: 3, avoid: [], prefer: [], supportNeeds: [], classId: 0 },
+      ];
+    }
+
+    function loadState() {
+      try {
+        const sRaw = localStorage.getItem(STORAGE_KEY_STUDENTS);
+        const cfgRaw = localStorage.getItem(STORAGE_KEY_SETTINGS);
+        students = sRaw ? JSON.parse(sRaw) : getDefaultStudents();
+        settings = cfgRaw ? { ...getDefaultSettings(), ...JSON.parse(cfgRaw) } : getDefaultSettings();
+      } catch (e) {
+        students = getDefaultStudents();
+        settings = getDefaultSettings();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY_STUDENTS, JSON.stringify(students));
+        localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
+      } catch (e) {
+        console.warn('저장 실패:', e);
+      }
+    }
+
+    function getStudentById(id) {
+      return students.find(s => s.id === id);
+    }
+
+    function getClassName(classId) {
+      if (Number(classId) === 0) return '미배정';
+      const found = CLASS_DEFS.find(c => c.id === Number(classId));
+      return found ? found.name : '미배정';
+    }
+
+    function getTotalScore(s) {
+      return (Number(s.study) || 0) + (Number(s.behavior) || 0) + (Number(s.daily) || 0);
+    }
+
+    function isAvoidPair(a, b) {
+      if (!a || !b || a.id === b.id) return false;
+      return (a.avoid && a.avoid.includes(b.id)) || (b.avoid && b.avoid.includes(a.id));
+    }
+
+    function isPreferPair(a, b) {
+      if (!a || !b || a.id === b.id) return false;
+      return (a.prefer && a.prefer.includes(b.id)) || (b.prefer && b.prefer.includes(a.id));
+    }
+
+    function calcClassStats(list) {
+      const count = list.length;
+      const boys = list.filter(s => s.gender === 'M').length;
+      const girls = count - boys;
+      const boyPct = count > 0 ? Math.round((boys / count) * 100) : 0;
+      const girlPct = count > 0 ? 100 - boyPct : 0;
+      const sumStudy = list.reduce((acc, s) => acc + (Number(s.study) || 0), 0);
+      const sumBehavior = list.reduce((acc, s) => acc + (Number(s.behavior) || 0), 0);
+      const sumDaily = list.reduce((acc, s) => acc + (Number(s.daily) || 0), 0);
+      const sumTotal = sumStudy + sumBehavior + sumDaily;
+      return {
+        count, boys, girls, boyPct, girlPct,
+        sumStudy, sumBehavior, sumDaily, sumTotal,
+        avgStudy: count > 0 ? sumStudy / count : 0,
+        avgBehavior: count > 0 ? sumBehavior / count : 0,
+        avgDaily: count > 0 ? sumDaily / count : 0,
+        avgTotal: count > 0 ? sumTotal / count : 0,
+      };
+    }
+
+    function renderStars(score) {
+      let html = '';
+      for (let i = 1; i <= 5; i++) {
+        html += `<span class="${i <= score ? 'star-filled' : 'star-empty'}">★</span>`;
+      }
+      return html;
+    }
+
+    function showToast(message, type = 'info') {
+      const toast = document.getElementById('toast');
+      const inner = document.getElementById('toastInner');
+      if (!toast || !inner) return;
+      const colors = {
+        ok: 'bg-emerald-600 text-white',
+        error: 'bg-red-600 text-white',
+        warn: 'bg-amber-500 text-white',
+        info: 'bg-gray-900 text-white',
+      };
+      inner.className = `px-4 py-2.5 rounded-xl shadow-lg text-sm font-semibold flex items-center gap-2 toast-enter ${colors[type] || colors.info}`;
+      inner.textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    function changeBoysOnlyClass(val) {
+      const newId = Number(val);
+      settings.boysOnlyClassId = newId;
+      let movedCount = 0;
+      students.forEach(s => {
+        if (s.classId === newId && s.gender === 'F') {
+          s.classId = 0;
+          movedCount++;
+        }
+      });
+      saveState();
+      renderAll();
+      if (movedCount > 0) {
+        showToast(`${getClassName(newId)}이(가) 남자반으로 지정되어 여학생 ${movedCount}명을 미배정으로 이동했습니다.`, 'warn');
+      } else {
+        showToast(`${getClassName(newId)}이(가) 남자반으로 지정되었습니다.`, 'ok');
+      }
+    }
+
+    function toggleSupport(classId, key) {
+      if (!settings.support[classId]) {
+        settings.support[classId] = { maleAid: false, femaleAid: false, social: false };
+      }
+      settings.support[classId][key] = !settings.support[classId][key];
+      saveState();
+      renderAll();
+    }
+
+    function evaluatePlacement(student, targetClassId) {
+      if (targetClassId === 0) {
+        return { level: 'ok', message: '미배정 대기실로 이동합니다.' };
+      }
+      if (Number(settings.boysOnlyClassId) === targetClassId && student.gender === 'F') {
+        return { level: 'error', message: `🚫 배정 불가: ${getClassName(targetClassId)}은 남자반입니다.` };
+      }
+      const members = students.filter(s => s.classId === targetClassId && s.id !== student.id);
+      const conflicts = members.filter(m => isAvoidPair(student, m));
+      if (conflicts.length > 0) {
+        return { level: 'error', message: `🚫 배정 불가: ${conflicts.map(c => c.name).join(', ')} 학생과 분리 필수!` };
+      }
+      const prefers = members.filter(m => isPreferPair(student, m));
+      if (prefers.length > 0) {
+        return { level: 'good', message: `🤝 선호 동반: ${prefers.map(p => p.name).join(', ')} 학생과 같은 반!` };
+      }
+      return { level: 'ok', message: '✅ 배정 가능합니다.' };
+    }
+
+    function renderSupportNeedBadges(supportNeeds = []) {
+      if (!supportNeeds || supportNeeds.length === 0) return '';
+      const map = {
+        femaleAid: `<span title="여자 실무사 필요" class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-red-600 text-white text-[9px] font-extrabold leading-none shrink-0 shadow-sm">실</span>`,
+        maleAid: `<span title="남자 실무사 필요" class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-blue-600 text-white text-[9px] font-extrabold leading-none shrink-0 shadow-sm">실</span>`,
+        social: `<span title="사회복무요원 필요" class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-blue-800 text-white text-[9px] font-extrabold leading-none shrink-0 shadow-sm">사</span>`,
+      };
+      return supportNeeds.map(key => map[key] || '').join('');
+    }
+
+    function renderStudentCard(s) {
+      const isBoy = s.gender === 'M';
+      const genderBadge = isBoy
+        ? `<span class="px-1.5 py-0.5 rounded-md text-[11px] font-bold bg-blue-600 text-white">남</span>`
+        : `<span class="px-1.5 py-0.5 rounded-md text-[11px] font-bold bg-red-600 text-white">여</span>`;
+
+      const nameColor = isBoy ? 'text-blue-700' : 'text-red-700';
+      const needBadges = renderSupportNeedBadges(s.supportNeeds);
+      const total = getTotalScore(s);
+      const isUnassigned = s.classId === 0;
+      const avoidOthers = students.filter(other => isAvoidPair(s, other));
+      const preferOthers = students.filter(other => isPreferPair(s, other));
+      const activeConflicts = s.classId > 0 ? avoidOthers.filter(o => o.classId === s.classId) : [];
+      const activePrefers = s.classId > 0 ? preferOthers.filter(o => o.classId === s.classId) : [];
+
+      let borderClass = isBoy
+        ? 'border-blue-200 bg-blue-50/40 hover:border-blue-400'
+        : 'border-red-200 bg-red-50/40 hover:border-red-400';
+      if (activeConflicts.length > 0) borderClass = 'border-red-500 bg-red-100/70 ring-1 ring-red-400';
+      else if (activePrefers.length > 0) borderClass = 'border-amber-400 bg-amber-50/60';
+
+      const cardWidth = isUnassigned ? 'w-[164px] sm:w-[178px]' : 'w-full';
+
+      return `
+        <div class="student-card rounded-xl border ${borderClass} p-2 shadow-sm hover:shadow ${cardWidth}"
+             draggable="true"
+             data-student-id="${s.id}"
+             onclick="openStudentModal('${s.id}')"
+             ondragstart="handleDragStart(event, '${s.id}')"
+             ondragend="handleDragEnd(event)">
+          <div class="flex items-center justify-between gap-1 mb-1">
+            <div class="flex items-center gap-1 min-w-0">
+              ${genderBadge}
+              <button type="button"
+                      title="클릭하여 별점 체크"
+                      onclick="event.stopPropagation(); openQuickRatingModal('${s.id}')"
+                      class="font-extrabold text-sm ${nameColor} truncate hover:underline cursor-pointer text-left focus:outline-none">
+                ${s.name}
+              </button>
+              ${needBadges}
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <span class="px-1.5 py-0.5 rounded bg-white/90 border border-gray-200 text-gray-700 text-[10px] font-bold">${total}점</span>
+              ${!isUnassigned ? `
+                <button type="button"
+                        title="미배정 대기 공간으로 빼기"
+                        onclick="event.stopPropagation(); removeFromClass('${s.id}')"
+                        class="px-1.5 py-0.5 rounded bg-white hover:bg-gray-200 text-gray-600 border border-gray-300 text-[10px] font-bold transition">
+                  빼기
+                </button>
+              ` : ''}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-0.5 text-[10px] leading-tight bg-white/80 rounded-lg px-1.5 py-1 border border-white">
+            <div class="flex flex-col items-center">
+              <span class="text-gray-500 font-medium text-[9px]">학습</span>
+              <span class="tracking-tighter text-[9px]">${renderStars(s.study)}</span>
+            </div>
+            <div class="flex flex-col items-center border-x border-gray-200">
+              <span class="text-gray-500 font-medium text-[9px]">행동</span>
+              <span class="tracking-tighter text-[9px]">${renderStars(s.behavior)}</span>
+            </div>
+            <div class="flex flex-col items-center">
+              <span class="text-gray-500 font-medium text-[9px]">일상</span>
+              <span class="tracking-tighter text-[9px]">${renderStars(s.daily)}</span>
+            </div>
+          </div>
+
+          ${(avoidOthers.length > 0 || preferOthers.length > 0) ? `
+            <div class="mt-1 flex flex-wrap gap-1">
+              ${avoidOthers.map(o => `
+                <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-semibold ${o.classId === s.classId && s.classId > 0 ? 'bg-red-600 text-white' : 'bg-red-50 text-red-700 border border-red-200'}">
+                  🚫 ${o.name}
+                </span>
+              `).join('')}
+              ${preferOthers.map(o => `
+                <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-semibold ${o.classId === s.classId && s.classId > 0 ? 'bg-amber-500 text-white' : 'bg-amber-50 text-amber-800 border border-amber-200'}">
+                  🤝 ${o.name}
+                </span>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function removeFromClass(studentId) {
+      const s = getStudentById(studentId);
+      if (!s || s.classId === 0) return;
+      s.classId = 0;
+      saveState();
+      renderAll();
+      showToast(`${s.name} 학생을 미배정 대기 공간으로 뺐습니다.`, 'info');
+    }
+
+    function renderAll() {
+      const select = document.getElementById('boysOnlySelect');
+      if (select) select.value = String(settings.boysOnlyClassId);
+
+      // 전역 요약
+      const unassigned = students.filter(s => s.classId === 0);
+      const assignedCount = students.length - unassigned.length;
+      const compBadge = document.getElementById('completionBadge');
+      if (compBadge) {
+        if (unassigned.length === 0 && students.length > 0) {
+          compBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-bold border bg-emerald-50 text-emerald-700 border-emerald-200';
+          compBadge.textContent = `✅ 전원 배정 완료 (${assignedCount}/${students.length}명)`;
+        } else {
+          compBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-bold border bg-amber-50 text-amber-800 border-amber-200';
+          compBadge.textContent = `⚠️ 배정 진행 중 (${assignedCount}/${students.length}명 · 미배정 ${unassigned.length}명)`;
+        }
+      }
+
+      const allStats = calcClassStats(students);
+      document.getElementById('globalGenderStats').innerHTML =
+        `전체 성비: <strong class="text-blue-700">남 ${allStats.boys}(${allStats.boyPct}%)</strong> · <strong class="text-red-700">여 ${allStats.girls}(${allStats.girlPct}%)</strong>`;
+
+      const classAvgs = CLASS_DEFS.map(c => calcClassStats(students.filter(s => s.classId === c.id)).sumTotal);
+      const maxSum = Math.max(...classAvgs);
+      const minSum = Math.min(...classAvgs);
+      const balEl = document.getElementById('balanceStats');
+      if (balEl) {
+        balEl.textContent = `반별 총점 편차: ${maxSum - minSum}점`;
+      }
+
+      // 반별 구성 점수 비교표 렌더링
+      const compEl = document.getElementById('comparisonScoreboard');
+      if (compEl) {
+        const rowsHtml = CLASS_DEFS.map(cls => {
+          const list = students.filter(s => s.classId === cls.id);
+          const st = calcClassStats(list);
+          const isBoys = Number(settings.boysOnlyClassId) === cls.id;
+          return `
+            <tr class="border-t border-gray-100 hover:bg-gray-50/70">
+              <td class="py-1.5 px-2 font-extrabold text-gray-900 whitespace-nowrap">
+                ${cls.name} ${isBoys ? '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-bold">남자반</span>' : ''}
+              </td>
+              <td class="py-1.5 px-2 text-center font-bold text-gray-700">${st.count}명</td>
+              <td class="py-1.5 px-2 text-center whitespace-nowrap">
+                <span class="text-blue-700 font-bold">${st.boys}</span> / <span class="text-red-700 font-bold">${st.girls}</span>
+              </td>
+              <td class="py-1.5 px-2 text-center text-gray-700">${st.sumStudy} <span class="text-gray-400">(${st.avgStudy.toFixed(1)})</span></td>
+              <td class="py-1.5 px-2 text-center text-gray-700">${st.sumBehavior} <span class="text-gray-400">(${st.avgBehavior.toFixed(1)})</span></td>
+              <td class="py-1.5 px-2 text-center text-gray-700">${st.sumDaily} <span class="text-gray-400">(${st.avgDaily.toFixed(1)})</span></td>
+              <td class="py-1.5 px-2 text-center font-extrabold text-indigo-700">${st.sumTotal}</td>
+              <td class="py-1.5 px-2 text-center font-bold text-indigo-600">${st.avgTotal.toFixed(1)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        compEl.innerHTML = `
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-xs sm:text-sm font-extrabold text-gray-800">📊 반별 구성 점수 비교표</h2>
+            <span class="text-[11px] text-gray-500">각 반의 인원·성비·영역별 합계(평균)를 한눈에 비교하세요</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse">
+              <thead>
+                <tr class="bg-gray-50 text-gray-600 font-bold">
+                  <th class="py-1.5 px-2 text-left rounded-l-lg">반</th>
+                  <th class="py-1.5 px-2 text-center">인원</th>
+                  <th class="py-1.5 px-2 text-center">성비(남/여)</th>
+                  <th class="py-1.5 px-2 text-center">학습 합(평)</th>
+                  <th class="py-1.5 px-2 text-center">행동 합(평)</th>
+                  <th class="py-1.5 px-2 text-center">일상 합(평)</th>
+                  <th class="py-1.5 px-2 text-center">총점 합계</th>
+                  <th class="py-1.5 px-2 text-center rounded-r-lg">인당 평균</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      // 미배정 대기실 렌더링
+      const uStats = calcClassStats(unassigned);
+      document.getElementById('unassignedCountBadge').textContent = `${uStats.count}명`;
+      document.getElementById('unassignedGenderMini').innerHTML =
+        `남 <strong class="text-blue-700">${uStats.boys}</strong> · 여 <strong class="text-red-700">${uStats.girls}</strong>`;
+      document.getElementById('class-0').innerHTML = unassigned.length > 0
+        ? unassigned.map(renderStudentCard).join('')
+        : `<div class="w-full py-4 text-center text-xs text-emerald-600 font-semibold">🎉 모든 학생이 반에 배정되었습니다!</div>`;
+
+      // A~D반 렌더링
+      const container = document.getElementById('classesContainer');
+      container.innerHTML = CLASS_DEFS.map(cls => {
+        const list = students.filter(s => s.classId === cls.id);
+        const st = calcClassStats(list);
+        const isBoysOnly = Number(settings.boysOnlyClassId) === cls.id;
+        const sup = settings.support[cls.id] || {};
+
+        return `
+          <div id="drop-zone-${cls.id}"
+               class="drop-zone bg-white rounded-2xl border-2 ${isBoysOnly ? 'border-sky-300' : 'border-gray-200'} shadow-sm overflow-hidden flex flex-col"
+               ondragover="handleDragOver(event, ${cls.id})"
+               ondragleave="handleDragLeave(event, ${cls.id})"
+               ondrop="handleDrop(event, ${cls.id})">
+            <!-- 반 헤더 -->
+            <div class="p-3 border-b border-gray-100 ${isBoysOnly ? 'bg-sky-50/70' : 'bg-gray-50/80'}">
+              <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-1.5">
+                  <h3 class="text-base font-extrabold text-gray-900">${cls.name}</h3>
+                  ${isBoysOnly ? `<span class="px-1.5 py-0.5 rounded-md bg-sky-600 text-white text-[10px] font-bold">남자반</span>` : ''}
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-white border border-gray-200 text-xs font-extrabold text-gray-800">${st.count}명</span>
+              </div>
+
+              <!-- 지원인력 ON/OFF 토글 -->
+              <div class="flex flex-wrap gap-1 mb-2.5">
+                ${SUPPORT_DEFS.map(d => {
+                  const active = Boolean(sup[d.key]);
+                  return `
+                    <button type="button"
+                            onclick="toggleSupport(${cls.id}, '${d.key}')"
+                            class="px-2 py-1 rounded-lg text-[10px] font-bold border transition ${active ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-white text-gray-500 border-gray-200 hover:bg-gray-100'}">
+                      ${d.label} ${active ? 'ON' : 'OFF'}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- 성비 바 -->
+              <div class="mb-2.5">
+                <div class="flex items-center justify-between text-[11px] font-semibold mb-1">
+                  <span class="text-blue-700">남 ${st.boys}명 (${st.boyPct}%)</span>
+                  <span class="text-red-700">여 ${st.girls}명 (${st.girlPct}%)</span>
+                </div>
+                <div class="w-full h-2 bg-gray-200 rounded-full overflow-hidden flex">
+                  <div class="bg-blue-500 h-full transition-all duration-300" style="width: ${st.boyPct}%"></div>
+                  <div class="bg-red-500 h-full transition-all duration-300" style="width: ${st.girlPct}%"></div>
+                </div>
+              </div>
+
+              <!-- 반 구성 점수판 -->
+              <div class="bg-white rounded-xl p-2.5 border border-gray-200 shadow-sm space-y-2">
+                <div class="flex items-center justify-between border-b border-gray-100 pb-1.5">
+                  <span class="text-[11px] font-bold text-gray-600">반 구성 점수판</span>
+                  <div class="flex items-center gap-2 text-[11px]">
+                    <span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-extrabold">합계 ${st.sumTotal}</span>
+                    <span class="px-1.5 py-0.5 rounded bg-gray-100 text-gray-800 font-bold">평 ${st.avgTotal.toFixed(1)}</span>
+                  </div>
+                </div>
+                <div class="space-y-1.5 text-[11px]">
+                  <div>
+                    <div class="flex justify-between mb-0.5">
+                      <span class="font-semibold text-gray-600">📚 학습</span>
+                      <span class="font-bold text-gray-800">합 ${st.sumStudy} / 평 ${st.avgStudy.toFixed(1)}</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                      <div class="bg-indigo-500 h-full rounded-full transition-all duration-300" style="width: ${(st.avgStudy / 5) * 100}%"></div>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between mb-0.5">
+                      <span class="font-semibold text-gray-600">🤝 행동</span>
+                      <span class="font-bold text-gray-800">합 ${st.sumBehavior} / 평 ${st.avgBehavior.toFixed(1)}</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                      <div class="bg-emerald-500 h-full rounded-full transition-all duration-300" style="width: ${(st.avgBehavior / 5) * 100}%"></div>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between mb-0.5">
+                      <span class="font-semibold text-gray-600">☀️ 일상</span>
+                      <span class="font-bold text-gray-800">합 ${st.sumDaily} / 평 ${st.avgDaily.toFixed(1)}</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                      <div class="bg-amber-500 h-full rounded-full transition-all duration-300" style="width: ${(st.avgDaily / 5) * 100}%"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 드래그 오버 실시간 미리보기 -->
+            <div id="preview-${cls.id}" class="hidden mx-2.5 mt-2.5 p-2.5 rounded-xl border text-[11px] leading-snug"></div>
+
+            <!-- 학생 카드 목록 -->
+            <div id="class-${cls.id}" class="p-2.5 space-y-2 min-h-[250px] flex-1">
+              ${list.length > 0
+                ? list.map(renderStudentCard).join('')
+                : `<div class="h-40 flex items-center justify-center text-xs text-gray-400 border border-dashed border-gray-200 rounded-xl">여기로 학생을 끌어다 놓으세요</div>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /*************************************************************************
+     * 5. 드래그 앤 드롭 & 실시간 점수 변화 미리보기
+     *************************************************************************/
+    function handleDragStart(event, studentId) {
+      draggedStudentId = studentId;
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', studentId);
+      setTimeout(() => {
+        const el = document.querySelector(`[data-student-id="${studentId}"]`);
+        if (el) el.classList.add('dragging');
+      }, 0);
+    }
+
+    function handleDragEnd() {
+      document.querySelectorAll('.dragging').forEach(el => el.classList.remove('dragging'));
+      clearAllDragHighlights();
+      draggedStudentId = null;
+    }
+
+    function clearAllDragHighlights() {
+      document.querySelectorAll('.drop-zone').forEach(z => z.classList.remove('drag-ok', 'drag-good', 'drag-error'));
+      CLASS_DEFS.forEach(c => {
+        const pv = document.getElementById(`preview-${c.id}`);
+        if (pv) { pv.classList.add('hidden'); pv.innerHTML = ''; }
+      });
+    }
+
+    function handleDragOver(event, targetClassId) {
+      event.preventDefault();
+      if (!draggedStudentId) return;
+      const student = getStudentById(draggedStudentId);
+      if (!student) return;
+
+      const evalRes = evaluatePlacement(student, targetClassId);
+      const zone = targetClassId === 0
+        ? document.getElementById('unassignedSection')
+        : document.getElementById(`drop-zone-${targetClassId}`);
+      if (!zone) return;
+
+      zone.classList.remove('drag-ok', 'drag-good', 'drag-error');
+      zone.classList.add(`drag-${evalRes.level}`);
+
+      if (targetClassId !== 0) {
+        const pv = document.getElementById(`preview-${targetClassId}`);
+        if (pv) {
+          const curList = students.filter(s => s.classId === targetClassId);
+          const before = calcClassStats(curList);
+          const alreadyHere = student.classId === targetClassId;
+          const afterList = alreadyHere ? curList : [...curList, student];
+          const after = calcClassStats(afterList);
+
+          const styleMap = {
+            ok: 'bg-emerald-50 border-emerald-300 text-emerald-900',
+            good: 'bg-amber-50 border-amber-300 text-amber-900',
+            error: 'bg-red-50 border-red-300 text-red-900',
+          };
+          pv.className = `mx-2.5 mt-2.5 p-2.5 rounded-xl border text-[11px] leading-snug ${styleMap[evalRes.level]}`;
+          pv.innerHTML = `
+            <div class="font-bold mb-1">${evalRes.message}</div>
+            ${alreadyHere ? `<div class="opacity-80">현재 이미 이 반에 속해 있습니다.</div>` : `
+              <div class="grid grid-cols-2 gap-x-2 gap-y-0.5 font-medium">
+                <div>인원: ${before.count} → <strong>${after.count}명</strong></div>
+                <div>남/여: ${before.boys}/${before.girls} → <strong>${after.boys}/${after.girls}</strong></div>
+                <div>학습 합/평: ${before.sumStudy}(${before.avgStudy.toFixed(1)}) → <strong>${after.sumStudy}(${after.avgStudy.toFixed(1)})</strong></div>
+                <div>행동 합/평: ${before.sumBehavior}(${before.avgBehavior.toFixed(1)}) → <strong>${after.sumBehavior}(${after.avgBehavior.toFixed(1)})</strong></div>
+                <div>일상 합/평: ${before.sumDaily}(${before.avgDaily.toFixed(1)}) → <strong>${after.sumDaily}(${after.avgDaily.toFixed(1)})</strong></div>
+                <div>총점 합/평: ${before.sumTotal}(${before.avgTotal.toFixed(1)}) → <strong>${after.sumTotal}(${after.avgTotal.toFixed(1)})</strong></div>
+              </div>
+            `}
+          `;
+        }
+      }
+    }
+
+    function handleDragLeave(event, targetClassId) {
+      const zone = targetClassId === 0
+        ? document.getElementById('unassignedSection')
+        : document.getElementById(`drop-zone-${targetClassId}`);
+      if (!zone) return;
+      if (!zone.contains(event.relatedTarget)) {
+        zone.classList.remove('drag-ok', 'drag-good', 'drag-error');
+        if (targetClassId !== 0) {
+          const pv = document.getElementById(`preview-${targetClassId}`);
+          if (pv) { pv.classList.add('hidden'); pv.innerHTML = ''; }
+        }
+      }
+    }
+
+    function handleDrop(event, targetClassId) {
+      event.preventDefault();
+      const studentId = event.dataTransfer.getData('text/plain') || draggedStudentId;
+      clearAllDragHighlights();
+      if (!studentId) return;
+
+      const student = getStudentById(studentId);
+      if (!student || student.classId === targetClassId) return;
+
+      const evalRes = evaluatePlacement(student, targetClassId);
+      if (evalRes.level === 'error') {
+        showToast(evalRes.message, 'error');
+        return;
+      }
+
+      student.classId = targetClassId;
+      saveState();
+      renderAll();
+      if (targetClassId === 0) {
+        showToast(`${student.name} 학생을 미배정 대기실로 이동했습니다.`, 'info');
+      } else if (evalRes.level === 'good') {
+        showToast(`${student.name} → ${getClassName(targetClassId)} (${evalRes.message})`, 'warn');
+      } else {
+        showToast(`${student.name} → ${getClassName(targetClassId)} 배정 완료`, 'ok');
+      }
+    }
+
+    /*************************************************************************
+     * 6. 자동 균형 배정
+     *************************************************************************/
+    function autoAssign() {
+      const pool = [...students].sort((a, b) => getTotalScore(b) - getTotalScore(a));
+      students.forEach(s => { s.classId = 0; });
+
+      const unplaced = [];
+      for (const s of pool) {
+        const candidates = CLASS_DEFS
+          .map(c => c.id)
+          .filter(cid => evaluatePlacement(s, cid).level !== 'error');
+
+        if (candidates.length === 0) {
+          unplaced.push(s.name);
+          continue;
+        }
+
+        // 인원 수 균등 -> 총점 균등 -> 선호 동반 우선
+        candidates.sort((a, b) => {
+          const listA = students.filter(x => x.classId === a);
+          const listB = students.filter(x => x.classId === b);
+          if (listA.length !== listB.length) return listA.length - listB.length;
+          const sumA = listA.reduce((acc, x) => acc + getTotalScore(x), 0);
+          const sumB = listB.reduce((acc, x) => acc + getTotalScore(x), 0);
+          if (sumA !== sumB) return sumA - sumB;
+          const prefA = listA.filter(x => isPreferPair(s, x)).length;
+          const prefB = listB.filter(x => isPreferPair(s, x)).length;
+          return prefB - prefA;
+        });
+
+        s.classId = candidates[0];
+      }
+
+      saveState();
+      renderAll();
+      if (unplaced.length > 0) {
+        showToast(`일부 학생(${unplaced.join(', ')})은 조건 충돌로 미배정되었습니다.`, 'warn');
+      } else {
+        showToast('조건을 지켜 4개 반에 균형 배정했습니다!', 'ok');
+      }
+    }
+
+    /*************************************************************************
+     * 6-2. 빠른 3영역 별점 체크 모달 (이름 클릭)
+     *************************************************************************/
+    function openQuickRatingModal(studentId) {
+      const s = getStudentById(studentId);
+      if (!s) return;
+      quickRatingStudentId = studentId;
+      quickScores = {
+        study: Number(s.study) || 3,
+        behavior: Number(s.behavior) || 3,
+        daily: Number(s.daily) || 3,
+      };
+      const isBoy = s.gender === 'M';
+      const gb = document.getElementById('qrGenderBadge');
+      gb.textContent = isBoy ? '남' : '여';
+      gb.className = `px-1.5 py-0.5 rounded-md text-[11px] font-bold text-white ${isBoy ? 'bg-blue-600' : 'bg-red-600'}`;
+      const nm = document.getElementById('qrStudentName');
+      nm.textContent = s.name;
+      nm.className = `text-base font-extrabold truncate ${isBoy ? 'text-blue-700' : 'text-red-700'}`;
+      document.getElementById('qrNeedBadges').innerHTML = renderSupportNeedBadges(s.supportNeeds);
+
+      renderQuickStars();
+      const modal = document.getElementById('quickRatingModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeQuickRatingModal() {
+      const modal = document.getElementById('quickRatingModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      quickRatingStudentId = null;
+    }
+
+    function renderQuickStars(hoverArea = null, hoverVal = 0) {
+      ['study', 'behavior', 'daily'].forEach(key => {
+        const displayVal = (hoverArea === key && hoverVal > 0) ? hoverVal : quickScores[key];
+        const container = document.getElementById(`qrStars-${key}`);
+        container.innerHTML = [1, 2, 3, 4, 5].map(v => `
+          <button type="button"
+                  onmouseenter="renderQuickStars('${key}', ${v})"
+                  onclick="setQuickScore('${key}', ${v})"
+                  class="text-2xl leading-none transition transform hover:scale-110 ${v <= displayVal ? 'star-filled' : 'star-empty'}">★</button>
+        `).join('');
+        document.getElementById(`qrVal-${key}`).textContent = `${quickScores[key]} / 5점`;
+      });
+      const total = quickScores.study + quickScores.behavior + quickScores.daily;
+      document.getElementById('qrTotalScore').textContent = `${total} / 15점`;
+    }
+
+    function resetQuickHover() {
+      renderQuickStars();
+    }
+
+    function setQuickScore(key, val) {
+      quickScores[key] = val;
+      renderQuickStars();
+    }
+
+    function saveQuickRating() {
+      if (!quickRatingStudentId) return;
+      const s = getStudentById(quickRatingStudentId);
+      if (!s) return;
+      s.study = quickScores.study;
+      s.behavior = quickScores.behavior;
+      s.daily = quickScores.daily;
+      saveState();
+      closeQuickRatingModal();
+      renderAll();
+      showToast(`${s.name} 별점(학습 ${s.study} / 행동 ${s.behavior} / 일상 ${s.daily})이 저장되었습니다.`, 'ok');
+    }
+
+    function openFullEditFromQuick() {
+      const id = quickRatingStudentId;
+      closeQuickRatingModal();
+      if (id) openStudentModal(id);
+    }
+
+    /*************************************************************************
+     * 7. 학생 추가/수정/삭제 모달
+     *************************************************************************/
+    function renderStarPickers() {
+      ['study', 'behavior', 'daily'].forEach(key => {
+        const container = document.getElementById(`starPicker-${key}`);
+        container.innerHTML = [1, 2, 3, 4, 5].map(val => `
+          <button type="button" onclick="setModalScore('${key}', ${val})"
+                  class="text-xl leading-none transition transform hover:scale-110 ${val <= modalScores[key] ? 'star-filled' : 'star-empty'}">★</button>
+        `).join('') + `<span class="ml-1.5 text-xs font-bold text-gray-600 w-7 text-right">${modalScores[key]}점</span>`;
+      });
+      const sum = modalScores.study + modalScores.behavior + modalScores.daily;
+      document.getElementById('modalTotalScore').textContent = `합계 ${sum} / 15점`;
+    }
+
+    function setModalScore(key, val) {
+      modalScores[key] = val;
+      renderStarPickers();
+    }
+
+    function openStudentModal(studentId = null) {
+      const modal = document.getElementById('studentModal');
+      const title = document.getElementById('modalTitle');
+      const delBtn = document.getElementById('deleteStudentBtn');
+      const isEdit = Boolean(studentId);
+      const student = isEdit ? getStudentById(studentId) : null;
+
+      document.getElementById('editStudentId').value = student ? student.id : '';
+      document.getElementById('editName').value = student ? student.name : '';
+      title.textContent = isEdit ? `${student.name} 정보 수정` : '새 학생 추가';
+      delBtn.classList.toggle('hidden', !isEdit);
+
+      const genderVal = student ? student.gender : 'M';
+      document.querySelectorAll('input[name="editGender"]').forEach(r => { r.checked = (r.value === genderVal); });
+
+      modalScores = {
+        study: student ? Number(student.study) : 3,
+        behavior: student ? Number(student.behavior) : 3,
+        daily: student ? Number(student.daily) : 3,
+      };
+      renderStarPickers();
+
+      const needs = new Set(student && student.supportNeeds ? student.supportNeeds : []);
+      document.getElementById('editNeedFemaleAid').checked = needs.has('femaleAid');
+      document.getElementById('editNeedMaleAid').checked = needs.has('maleAid');
+      document.getElementById('editNeedSocial').checked = needs.has('social');
+
+      const others = students.filter(s => !student || s.id !== student.id);
+      const avoidSet = new Set(student && student.avoid ? student.avoid : []);
+      const preferSet = new Set(student && student.prefer ? student.prefer : []);
+
+      // 양방향 관계 체크 반영
+      if (student) {
+        others.forEach(o => {
+          if (o.avoid && o.avoid.includes(student.id)) avoidSet.add(o.id);
+          if (o.prefer && o.prefer.includes(student.id)) preferSet.add(o.id);
+        });
+      }
+
+      document.getElementById('avoidList').innerHTML = others.map(o => `
+        <label class="flex items-center gap-1.5 text-xs bg-white px-2 py-1 rounded-lg border border-red-100 cursor-pointer hover:bg-red-50">
+          <input type="checkbox" name="avoidCheck" value="${o.id}" ${avoidSet.has(o.id) ? 'checked' : ''} class="accent-red-600" />
+          <span class="truncate font-medium">${o.name}</span>
+        </label>
+      `).join('');
+
+      document.getElementById('preferList').innerHTML = others.map(o => `
+        <label class="flex items-center gap-1.5 text-xs bg-white px-2 py-1 rounded-lg border border-amber-100 cursor-pointer hover:bg-amber-50">
+          <input type="checkbox" name="preferCheck" value="${o.id}" ${preferSet.has(o.id) ? 'checked' : ''} class="accent-amber-500" />
+          <span class="truncate font-medium">${o.name}</span>
+        </label>
+      `).join('');
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeStudentModal() {
+      const modal = document.getElementById('studentModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveStudent(event) {
+      event.preventDefault();
+      const id = document.getElementById('editStudentId').value;
+      const name = document.getElementById('editName').value.trim();
+      const gender = document.querySelector('input[name="editGender"]:checked').value;
+      const avoid = Array.from(document.querySelectorAll('input[name="avoidCheck"]:checked')).map(el => el.value);
+      const prefer = Array.from(document.querySelectorAll('input[name="preferCheck"]:checked')).map(el => el.value);
+      const supportNeeds = [];
+      if (document.getElementById('editNeedFemaleAid').checked) supportNeeds.push('femaleAid');
+      if (document.getElementById('editNeedMaleAid').checked) supportNeeds.push('maleAid');
+      if (document.getElementById('editNeedSocial').checked) supportNeeds.push('social');
+
+      if (!name) return;
+
+      if (id) {
+        const s = getStudentById(id);
+        if (s) {
+          s.name = name;
+          s.gender = gender;
+          s.study = modalScores.study;
+          s.behavior = modalScores.behavior;
+          s.daily = modalScores.daily;
+          s.avoid = avoid;
+          s.prefer = prefer;
+          s.supportNeeds = supportNeeds;
+          // 남자반에 있던 학생이 여학생으로 바뀌면 미배정으로 이동
+          if (Number(settings.boysOnlyClassId) === s.classId && s.gender === 'F') {
+            s.classId = 0;
+          }
+          // 기존 상대방의 역방향 중복 관계 정리
+          students.forEach(o => {
+            if (o.id === s.id) return;
+            if (!avoid.includes(o.id) && o.avoid) o.avoid = o.avoid.filter(x => x !== s.id);
+            if (!prefer.includes(o.id) && o.prefer) o.prefer = o.prefer.filter(x => x !== s.id);
+          });
+        }
+        showToast(`${name} 학생 정보가 저장되었습니다.`, 'ok');
+      } else {
+        const newId = 's_' + Date.now();
+        students.push({
+          id: newId, name, gender,
+          study: modalScores.study,
+          behavior: modalScores.behavior,
+          daily: modalScores.daily,
+          avoid, prefer, supportNeeds, classId: 0
+        });
+        showToast(`${name} 학생이 미배정 대기실에 추가되었습니다.`, 'ok');
+      }
+
+      saveState();
+      closeStudentModal();
+      renderAll();
+    }
+
+    function deleteCurrentStudent() {
+      const id = document.getElementById('editStudentId').value;
+      if (!id) return;
+      const target = getStudentById(id);
+      students = students.filter(s => s.id !== id).map(s => ({
+        ...s,
+        avoid: (s.avoid || []).filter(x => x !== id),
+        prefer: (s.prefer || []).filter(x => x !== id),
+      }));
+      saveState();
+      closeStudentModal();
+      renderAll();
+      showToast(`${target ? target.name : '학생'}을 삭제했습니다.`, 'info');
+    }
+
+    /*************************************************************************
+     * 8. 초기화 및 CSV 내보내기
+     *************************************************************************/
+    function resetAllAssignments() {
+      students.forEach(s => { s.classId = 0; });
+      saveState();
+      renderAll();
+      showToast('모든 학생을 미배정 대기실로 이동했습니다.', 'info');
+    }
+
+    function resetToSampleData() {
+      students = getDefaultStudents();
+      settings = getDefaultSettings();
+      saveState();
+      renderAll();
+      showToast('기본 19명 샘플 데이터로 복원했습니다.', 'info');
+    }
+
+    function exportCSV() {
+      const rows = [['배정반', '지원인력', '이름', '성별', '학습', '행동', '일상', '총점', '절대분리', '만나면좋음']];
+      const sorted = [...students].sort((a, b) => a.classId - b.classId || a.name.localeCompare(b.name, 'ko'));
+
+      sorted.forEach(s => {
+        const sup = s.classId > 0 ? (settings.support[s.classId] || {}) : {};
+        const supText = s.classId > 0
+          ? SUPPORT_DEFS.filter(d => sup[d.key]).map(d => d.label).join('/') || '없음'
+          : '-';
+        const avoidNames = students.filter(o => isAvoidPair(s, o)).map(o => o.name).join('/');
+        const preferNames = students.filter(o => isPreferPair(s, o)).map(o => o.name).join('/');
+        rows.push([
+          getClassName(s.classId),
+          supText,
+          s.name,
+          s.gender === 'M' ? '남' : '여',
+          s.study, s.behavior, s.daily, getTotalScore(s),
+          avoidNames, preferNames
+        ]);
+      });
+
+      const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `반편성결과_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('CSV 파일이 다운로드되었습니다.', 'ok');
+    }
+
+    // 앱 시작
+    loadState();
+    renderAll();
+  </script>
 </body>
 </html>
