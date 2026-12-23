@@ -232,6 +232,16 @@
       padding: 18px;
       border: 1px solid var(--line);
     }
+    .score-guide {
+      font-size: 12px;
+      font-weight: 600;
+      color: #1e40af;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 6px 10px;
+      margin-bottom: 10px;
+    }
     .star-row { display: flex; align-items: center; justify-content: space-between; margin: 10px 0; }
     .stars button { font-size: 20px; padding: 2px 6px; border: none; background: none; color: #cbd5e1; }
     .stars button.active { color: #f59e0b; }
@@ -299,7 +309,7 @@
     <section class="zone" data-zone="UNASSIGNED" id="zone-UNASSIGNED">
       <div class="zone-header">
         <div class="zone-title">미배정 대기 공간 <span id="unassignedCount"></span></div>
-        <span style="font-size:12px;color:var(--muted);">이름 클릭: 별점·지원인력 설정 | 드래그 또는 빼기로 이동</span>
+        <span style="font-size:12px;color:var(--muted);">이름 클릭: 학습·행동·가정 별점 및 지원인력 설정 | 드래그 또는 빼기로 이동</span>
       </div>
       <div class="preview-box" id="preview-UNASSIGNED"></div>
       <div class="card-list" id="cards-UNASSIGNED"></div>
@@ -318,7 +328,7 @@
               <th>성비(남/여)</th>
               <th>학습 합계(평균)</th>
               <th>행동 합계(평균)</th>
-              <th>일상 합계(평균)</th>
+              <th>가정 합계(평균)</th>
               <th>총점</th>
               <th>충돌 여부</th>
             </tr>
@@ -332,7 +342,8 @@
   <div class="modal-backdrop" id="scoreModal">
     <div class="modal">
       <h3 id="modalTitle" style="margin:0 0 6px;"></h3>
-      <div id="modalMeta" style="font-size:12px;color:var(--muted);margin-bottom:10px;"></div>
+      <div id="modalMeta" style="font-size:12px;color:var(--muted);margin-bottom:8px;"></div>
+      <div class="score-guide">긍정대답 5점 · 부정대답 1점</div>
       <div id="modalRows"></div>
       <div class="modal-section-title">지원인력 필요 여부</div>
       <div class="staff-check-grid" id="modalStaffChecks">
@@ -368,25 +379,25 @@
     const CLASS_IDS = ['A', 'B', 'C', 'D'];
 
     const DEFAULT_STUDENTS = [
-      { id: 's1', name: '기아람', gender: 'M', study: 3, behavior: 3, daily: 3, staff: [] },
-      { id: 's2', name: '김민성', gender: 'M', study: 3, behavior: 3, daily: 3, staff: [] },
-      { id: 's3', name: '양성민', gender: 'M', study: 3, behavior: 3, daily: 3, staff: [] },
-      { id: 's4', name: '고태진', gender: 'M', study: 3, behavior: 3, daily: 3, staff: [] },
-      { id: 's5', name: '이연호', gender: 'M', study: 3, behavior: 3, daily: 3, staff: [] },
-      { id: 's6', name: '지윤우', gender: 'M', study: 3, behavior: 3, daily: 3, staff: ['S'] },
-      { id: 's7', name: '윤주영', gender: 'M', study: 3, behavior: 3, daily: 3, staff: [] },
-      { id: 's8', name: '안진영', gender: 'M', study: 3, behavior: 3, daily: 3, staff: [] },
-      { id: 's9', name: '오민욱', gender: 'M', study: 3, behavior: 3, daily: 3, staff: ['S'] },
-      { id: 's10', name: '공민재', gender: 'M', study: 3, behavior: 3, daily: 3, staff: [] },
-      { id: 's11', name: '이영록', gender: 'M', study: 3, behavior: 3, daily: 3, staff: [] },
-      { id: 's12', name: '정주찬', gender: 'M', study: 3, behavior: 3, daily: 3, staff: ['FM', 'S'] },
-      { id: 's13', name: '윤별', gender: 'F', study: 3, behavior: 3, daily: 3, staff: ['FF'] },
-      { id: 's14', name: '김예가', gender: 'F', study: 3, behavior: 3, daily: 3, staff: ['FF'] },
-      { id: 's15', name: '황유림', gender: 'F', study: 3, behavior: 3, daily: 3, staff: ['FF'] },
-      { id: 's16', name: '김효주', gender: 'F', study: 3, behavior: 3, daily: 3, staff: ['FF'] },
-      { id: 's17', name: '김하음', gender: 'F', study: 3, behavior: 3, daily: 3, staff: [] },
-      { id: 's18', name: '한태령', gender: 'F', study: 3, behavior: 3, daily: 3, staff: [] },
-      { id: 's19', name: '이예은', gender: 'F', study: 3, behavior: 3, daily: 3, staff: [] }
+      { id: 's1', name: '기아람', gender: 'M', study: 3, behavior: 3, home: 3, staff: [] },
+      { id: 's2', name: '김민성', gender: 'M', study: 3, behavior: 3, home: 3, staff: [] },
+      { id: 's3', name: '양성민', gender: 'M', study: 3, behavior: 3, home: 3, staff: [] },
+      { id: 's4', name: '고태진', gender: 'M', study: 3, behavior: 3, home: 3, staff: [] },
+      { id: 's5', name: '이연호', gender: 'M', study: 3, behavior: 3, home: 3, staff: [] },
+      { id: 's6', name: '지윤우', gender: 'M', study: 3, behavior: 3, home: 3, staff: ['S'] },
+      { id: 's7', name: '윤주영', gender: 'M', study: 3, behavior: 3, home: 3, staff: [] },
+      { id: 's8', name: '안진영', gender: 'M', study: 3, behavior: 3, home: 3, staff: [] },
+      { id: 's9', name: '오민욱', gender: 'M', study: 3, behavior: 3, home: 3, staff: ['S'] },
+      { id: 's10', name: '공민재', gender: 'M', study: 3, behavior: 3, home: 3, staff: [] },
+      { id: 's11', name: '이영록', gender: 'M', study: 3, behavior: 3, home: 3, staff: [] },
+      { id: 's12', name: '정주찬', gender: 'M', study: 3, behavior: 3, home: 3, staff: ['FM', 'S'] },
+      { id: 's13', name: '윤별', gender: 'F', study: 3, behavior: 3, home: 3, staff: ['FF'] },
+      { id: 's14', name: '김예가', gender: 'F', study: 3, behavior: 3, home: 3, staff: ['FF'] },
+      { id: 's15', name: '황유림', gender: 'F', study: 3, behavior: 3, home: 3, staff: ['FF'] },
+      { id: 's16', name: '김효주', gender: 'F', study: 3, behavior: 3, home: 3, staff: ['FF'] },
+      { id: 's17', name: '김하음', gender: 'F', study: 3, behavior: 3, home: 3, staff: [] },
+      { id: 's18', name: '한태령', gender: 'F', study: 3, behavior: 3, home: 3, staff: [] },
+      { id: 's19', name: '이예은', gender: 'F', study: 3, behavior: 3, home: 3, staff: [] }
     ];
 
     const SEPARATION_PAIRS = [
@@ -394,12 +405,22 @@
       ['지윤우', '김민성']
     ];
 
+    function normalizeStudent(s) {
+      return {
+        ...s,
+        study: Number(s.study ?? 3),
+        behavior: Number(s.behavior ?? 3),
+        home: Number(s.home ?? s.daily ?? 3),
+        staff: Array.isArray(s.staff) ? s.staff : []
+      };
+    }
+
     function makeInitialState() {
       const assignments = {};
       DEFAULT_STUDENTS.forEach(s => assignments[s.id] = 'UNASSIGNED');
       return {
         boysOnlyClass: 'A',
-        students: DEFAULT_STUDENTS.map(s => ({ ...s, staff: [...s.staff] })),
+        students: DEFAULT_STUDENTS.map(s => normalizeStudent({ ...s, staff: [...s.staff] })),
         assignments,
         staffConfig: {
           A: { ff: false, fm: false, s: false },
@@ -414,7 +435,7 @@
     let state = makeInitialState();
     let draggedStudentId = null;
     let editingStudentId = null;
-    let draftScores = { study: 3, behavior: 3, daily: 3 };
+    let draftScores = { study: 3, behavior: 3, home: 3 };
     let isRemoteApplying = false;
 
     const firebaseConfig = {
@@ -468,7 +489,16 @@
       const remote = snap.val();
       if (!remote || !Array.isArray(remote.students)) {
         const backup = localStorage.getItem(LOCAL_KEY);
-        state = backup ? JSON.parse(backup) : makeInitialState();
+        if (backup) {
+          const parsed = JSON.parse(backup);
+          state = {
+            ...makeInitialState(),
+            ...parsed,
+            students: (parsed.students || DEFAULT_STUDENTS).map(normalizeStudent)
+          };
+        } else {
+          state = makeInitialState();
+        }
         renderAll();
         saveState();
         return;
@@ -476,7 +506,7 @@
       isRemoteApplying = true;
       state = {
         boysOnlyClass: remote.boysOnlyClass || 'A',
-        students: remote.students.map(s => ({ ...s, staff: Array.isArray(s.staff) ? s.staff : [] })),
+        students: remote.students.map(normalizeStudent),
         assignments: remote.assignments || {},
         staffConfig: remote.staffConfig || makeInitialState().staffConfig,
         updatedAt: remote.updatedAt || Date.now()
@@ -532,14 +562,14 @@
       const female = students.filter(s => s.gender === 'F').length;
       const studySum = students.reduce((acc, s) => acc + Number(s.study || 0), 0);
       const behaviorSum = students.reduce((acc, s) => acc + Number(s.behavior || 0), 0);
-      const dailySum = students.reduce((acc, s) => acc + Number(s.daily || 0), 0);
-      const total = studySum + behaviorSum + dailySum;
+      const homeSum = students.reduce((acc, s) => acc + Number(s.home || 0), 0);
+      const total = studySum + behaviorSum + homeSum;
       return {
         count, male, female,
-        studySum, behaviorSum, dailySum, total,
+        studySum, behaviorSum, homeSum, total,
         studyAvg: count ? (studySum / count).toFixed(1) : '0.0',
         behaviorAvg: count ? (behaviorSum / count).toFixed(1) : '0.0',
-        dailyAvg: count ? (dailySum / count).toFixed(1) : '0.0'
+        homeAvg: count ? (homeSum / count).toFixed(1) : '0.0'
       };
     }
 
@@ -558,7 +588,7 @@
       card.draggable = true;
       card.dataset.id = student.id;
 
-      const sum = Number(student.study) + Number(student.behavior) + Number(student.daily);
+      const sum = Number(student.study) + Number(student.behavior) + Number(student.home);
       card.innerHTML = `
         ${renderStaffBadges(student)}
         <button type="button" class="name-btn" data-edit="${student.id}">${student.name}</button>
@@ -603,7 +633,7 @@
         const nextStats = calcStats([...current, student]);
         const preview = zoneEl.querySelector('.preview-box');
         preview.textContent =
-          `${evalRes.reasons.join(' · ')} | 이동 후 ${nextStats.count}명 (남 ${nextStats.male}/여 ${nextStats.female}), 총점 ${nextStats.total}점 (학 ${nextStats.studySum}·행 ${nextStats.behaviorSum}·일 ${nextStats.dailySum})`;
+          `${evalRes.reasons.join(' · ')} | 이동 후 ${nextStats.count}명 (남 ${nextStats.male}/여 ${nextStats.female}), 총점 ${nextStats.total}점 (학 ${nextStats.studySum}·행 ${nextStats.behaviorSum}·가 ${nextStats.homeSum})`;
       });
 
       zoneEl.addEventListener('dragleave', (e) => {
@@ -680,7 +710,7 @@
           <div class="score-board">
             <div>학습<strong>${st.studySum}</strong><span style="color:var(--muted)">(${st.studyAvg})</span></div>
             <div>행동<strong>${st.behaviorSum}</strong><span style="color:var(--muted)">(${st.behaviorAvg})</span></div>
-            <div>일상<strong>${st.dailySum}</strong><span style="color:var(--muted)">(${st.dailyAvg})</span></div>
+            <div>가정<strong>${st.homeSum}</strong><span style="color:var(--muted)">(${st.homeAvg})</span></div>
             <div>총점<strong>${st.total}</strong><span style="color:var(--muted)">합계</span></div>
           </div>
           <div class="preview-box"></div>
@@ -711,7 +741,7 @@
             <td>남 ${st.male} / 여 ${st.female}</td>
             <td>${st.studySum} (${st.studyAvg})</td>
             <td>${st.behaviorSum} (${st.behaviorAvg})</td>
-            <td>${st.dailySum} (${st.dailyAvg})</td>
+            <td>${st.homeSum} (${st.homeAvg})</td>
             <td><strong>${st.total}</strong></td>
             <td style="color:${conflicts.length ? 'var(--bad)' : 'var(--ok)'};font-weight:700;">
               ${conflicts.length ? conflicts.join(', ') : '정상'}
@@ -728,7 +758,7 @@
       const s = getStudentById(studentId);
       if (!s) return;
       editingStudentId = studentId;
-      draftScores = { study: s.study, behavior: s.behavior, daily: s.daily };
+      draftScores = { study: s.study, behavior: s.behavior, home: s.home };
       const staff = Array.isArray(s.staff) ? s.staff : [];
       document.getElementById('chkStaffFF').checked = staff.includes('FF');
       document.getElementById('chkStaffFM').checked = staff.includes('FM');
@@ -744,7 +774,7 @@
       const labels = [
         ['study', '학습'],
         ['behavior', '행동'],
-        ['daily', '일상']
+        ['home', '가정']
       ];
       document.getElementById('modalRows').innerHTML = labels.map(([key, label]) => `
         <div class="star-row">
@@ -773,7 +803,7 @@
       if (s) {
         s.study = draftScores.study;
         s.behavior = draftScores.behavior;
-        s.daily = draftScores.daily;
+        s.home = draftScores.home;
         const nextStaff = [];
         if (document.getElementById('chkStaffFF').checked) nextStaff.push('FF');
         if (document.getElementById('chkStaffFM').checked) nextStaff.push('FM');
@@ -802,8 +832,8 @@
       const boysOnly = state.boysOnlyClass;
 
       const sorted = [...state.students].sort((a, b) => {
-        const sumA = a.study + a.behavior + a.daily;
-        const sumB = b.study + b.behavior + b.daily;
+        const sumA = a.study + a.behavior + a.home;
+        const sumB = b.study + b.behavior + b.home;
         return sumB - sumA;
       });
 
@@ -855,11 +885,11 @@
     });
 
     document.getElementById('exportCsvBtn').addEventListener('click', () => {
-      const rows = [['반', '이름', '성별', '학습', '행동', '일상', '총점', '지원인력']];
+      const rows = [['반', '이름', '성별', '학습', '행동', '가정', '총점', '지원인력']];
       state.students.forEach(s => {
         const cid = state.assignments[s.id] || 'UNASSIGNED';
-        const total = s.study + s.behavior + s.daily;
-        rows.push([cid, s.name, s.gender, s.study, s.behavior, s.daily, total, (s.staff || []).join('|')]);
+        const total = s.study + s.behavior + s.home;
+        rows.push([cid, s.name, s.gender, s.study, s.behavior, s.home, total, (s.staff || []).join('|')]);
       });
       const csv = '\uFEFF' + rows.map(r => r.join(',')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
