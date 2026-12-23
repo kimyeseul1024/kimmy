@@ -271,7 +271,7 @@
 <body>
   <header>
     <div class="title-group">
-      <h1>스마트 반편성 보드 (19명 · A~D반)</h1>
+      <h1>스마트 반편성 보드 (20명 · A~D반)</h1>
       <span id="syncBadge" class="sync-badge sync-busy">연결 중...</span>
       <span id="lastUpdated" style="font-size:12px;color:var(--muted);"></span>
     </div>
@@ -397,7 +397,8 @@
       { id: 's16', name: '김효주', gender: 'F', study: 3, behavior: 3, home: 3, staff: ['FF'] },
       { id: 's17', name: '김하음', gender: 'F', study: 3, behavior: 3, home: 3, staff: [] },
       { id: 's18', name: '한태령', gender: 'F', study: 3, behavior: 3, home: 3, staff: [] },
-      { id: 's19', name: '이예은', gender: 'F', study: 3, behavior: 3, home: 3, staff: [] }
+      { id: 's19', name: '이예은', gender: 'F', study: 3, behavior: 3, home: 3, staff: [] },
+      { id: 's20', name: '온새미', gender: 'M', study: 3, behavior: 3, home: 3, staff: [] }
     ];
 
     const SEPARATION_PAIRS = [
@@ -411,6 +412,28 @@
         behavior: Number(s.behavior ?? 3),
         home: Number(s.home ?? s.daily ?? 3),
         staff: Array.isArray(s.staff) ? s.staff : []
+      };
+    }
+
+    function ensureDefaultStudents(students, assignments) {
+      const map = new Map((students || []).map(s => [s.id, normalizeStudent(s)]));
+      const nextAssignments = { ...(assignments || {}) };
+      let added = false;
+
+      for (const def of DEFAULT_STUDENTS) {
+        if (!map.has(def.id)) {
+          map.set(def.id, normalizeStudent({ ...def, staff: [...def.staff] }));
+          added = true;
+        }
+        if (!nextAssignments[def.id]) {
+          nextAssignments[def.id] = 'UNASSIGNED';
+        }
+      }
+
+      return {
+        students: Array.from(map.values()),
+        assignments: nextAssignments,
+        added
       };
     }
 
@@ -490,10 +513,12 @@
         const backup = localStorage.getItem(LOCAL_KEY);
         if (backup) {
           const parsed = JSON.parse(backup);
+          const merged = ensureDefaultStudents(parsed.students, parsed.assignments);
           state = {
             ...makeInitialState(),
             ...parsed,
-            students: (parsed.students || DEFAULT_STUDENTS).map(normalizeStudent)
+            students: merged.students,
+            assignments: merged.assignments
           };
         } else {
           state = makeInitialState();
@@ -503,10 +528,11 @@
         return;
       }
       isRemoteApplying = true;
+      const merged = ensureDefaultStudents(remote.students, remote.assignments);
       state = {
         boysOnlyClass: remote.boysOnlyClass || 'A',
-        students: remote.students.map(normalizeStudent),
-        assignments: remote.assignments || {},
+        students: merged.students,
+        assignments: merged.assignments,
         staffConfig: remote.staffConfig || makeInitialState().staffConfig,
         updatedAt: remote.updatedAt || Date.now()
       };
@@ -514,6 +540,9 @@
       updateLastTime(state.updatedAt);
       renderAll();
       isRemoteApplying = false;
+      if (merged.added) {
+        saveState();
+      }
     });
 
     function getStudentById(id) {
@@ -870,14 +899,14 @@
     });
 
     document.getElementById('resetUnassignedBtn').addEventListener('click', () => {
-      if (!confirm('19명 전원을 미배정 대기 공간으로 되돌릴까요? (공동작업 화면에 반영됩니다)')) return;
+      if (!confirm('20명 전원을 미배정 대기 공간으로 되돌릴까요? (공동작업 화면에 반영됩니다)')) return;
       state.students.forEach(s => state.assignments[s.id] = 'UNASSIGNED');
       saveState();
       renderAll();
     });
 
     document.getElementById('restoreDefaultBtn').addEventListener('click', () => {
-      if (!confirm('기본 19명 명단·별점·분리 규칙으로 복원할까요?')) return;
+      if (!confirm('기본 20명 명단·별점·분리 규칙으로 복원할까요?')) return;
       state = makeInitialState();
       saveState();
       renderAll();
